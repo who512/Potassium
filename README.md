@@ -5,7 +5,7 @@
 > 命名沿袭 CaffeineMC 的碱金属家族：**Na（11）→ Li（3）→ K（19）**。
 
 适用于 **Minecraft 1.21.11（Fabric）** 的轻量性能优化模组，定位是钠 / 锂 / Iris 的**互补品**——不重复它们已覆盖的大项，专攻被忽略的细枝末节。
-
+[模组纯AI编写]
 ---
 
 ## 优化内容
@@ -69,6 +69,7 @@ debugLog=false
 - 编译使用 Yarn 映射 `1.21.11+build.6`
 - Mixin 配置 `defaultRequire: 0`：注入目标若因版本变动失效，只输出警告、不会崩溃游戏
 - 所有 Mixin 注入点均已用重映射后的 Minecraft jar 通过 `javap` 核对
+  
 
 ## 许可证
 
