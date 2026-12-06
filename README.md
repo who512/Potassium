@@ -1,6 +1,7 @@
 # Potassium
 
 >中文(README.zh-CN.md)/English(README.md)
+
 > Sodium optimizes rendering. Lithium optimizes logic. Potassium fills in the gaps.
 >
 > Named after the alkali metal family from CaffeineMC: **Na (11) → Li (3) → K (19)**.
