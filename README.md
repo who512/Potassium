@@ -1,76 +1,83 @@
-# Potassium（钾）
+# Potassium
 
-> 钠（Sodium）优化渲染，锂（Lithium）优化逻辑，钾（Potassium）补齐剩下的空白。
+> Sodium optimizes rendering. Lithium optimizes logic. Potassium fills in the gaps.
 >
-> 命名沿袭 CaffeineMC 的碱金属家族：**Na（11）→ Li（3）→ K（19）**。
+> Named after the alkali metal family from CaffeineMC: **Na (11) → Li (3) → K (19)**.
 
-适用于 **Minecraft 1.21.11（Fabric）** 的轻量性能优化模组，定位是钠 / 锂 / Iris 的**互补品**——不重复它们已覆盖的大项，专攻被忽略的细枝末节。
+A lightweight performance mod for **Minecraft 1.21.11 (Fabric)**, designed as a **complement** to Sodium / Lithium / Iris — it does not re-implement what they already cover, and instead targets the overlooked details.
 
 ---
 
-## 优化内容
+## Features
 
-| 功能 | 说明 | 与三大模组的关系 |
+| Feature | Description | Relation to the big three |
 |---|---|---|
-| 粒子距离裁剪 | 超过配置距离（默认 40 格）的粒子不再生成 | 钠只管区块渲染，不碰粒子实体，互补 |
-| 雨雪粒子降密 | 雨点 / 雪花按倍率（默认 0.65）概率丢弃 | Iris 在 shader 侧渲染雨幕，此处在 CPU 侧减负，互补 |
-| 经验球合并节流 | 每 N 刻把玩家附近密集经验球合并，单轮有上限 | 纯服务端逻辑，锂不含此项，互补 |
-| 生物 AI 跳刻 | 周围无玩家时，远处生物每 N 刻才跑一次 AI | **自动模式下检测到锂会关闭**，避免重复优化 |
+| Particle distance culling | Particles beyond the configured distance (default 40 blocks) are not spawned | Sodium only touches chunk rendering, never particle entities — complementary |
+| Weather particle thinning | Rain / snowflakes are probabilistically dropped at the configured rate (default 0.65) | Iris renders rain via shaders; this cuts CPU load — complementary |
+| XP orb merge throttling | Periodically merges clustered XP orbs near players, with a per-pass cap | Pure server-side logic, not included in Lithium — complementary |
+| Mob AI tick skipping | When no players are nearby, distant mobs run AI only once every N ticks | **Auto-disabled when Lithium is detected**, to avoid duplicated optimization |
 
-## 自动模式（默认）
+## Auto Mode (default)
 
-启动时自动探测已安装的模组并调整档位：
+On startup, Potassium detects installed mods and adjusts its profile:
 
-- 检测到 **锂** → 关闭「生物 AI 跳刻」（锂的 AI 优化更全面，且避免影响刷怪塔）
-- 粒子裁剪与天气降密对钠 / Iris 始终互补，保持启用
-- 启动日志会打印最终档位，例如：
+- **Lithium detected** → mob AI tick skipping is turned **OFF** (Lithium's AI optimizations are more thorough, and this avoids breaking mob farms)
+- Particle culling and weather thinning remain **ON**, as they are complementary to Sodium / Iris
+- The final profile is printed to the log, e.g.:
   `[Potassium] auto-profile: lithium detected -> AI culling OFF, particles ON, weather thinning ON, xp merge ON [sodium] [iris]`
 
-## 配置文件
+## Configuration
 
-`config/potassium.properties`，首次启动自动生成。
+Generated automatically on first launch at `config/potassium.properties`.
 
 ```properties
-mode=auto                    # auto = 自动探测 / manual = 手动逐项
-particleCulling=true         # 粒子距离裁剪
-particleMaxDistance=40.0     # 粒子最大可见距离（格）
-weatherParticleThinning=true # 雨雪粒子降密
+mode=auto                    # auto = detect installed mods / manual = per-feature control
+particleCulling=true         # particle distance culling
+particleMaxDistance=40.0     # max visible particle distance (blocks)
+weatherParticleThinning=true # rain/snow particle thinning
 weatherDensityMultiplier=0.65
-xpMergeThrottling=true       # 经验球合并节流
-xpMergeCheckInterval=20      # 每 N 刻检查一次
-entityAiCulling=true         # 生物 AI 跳刻（auto 模式下锂在场时自动关闭）
+xpMergeThrottling=true       # XP orb merge throttling
+xpMergeCheckInterval=20      # check every N ticks
+entityAiCulling=true         # mob AI tick skipping (auto-disabled when Lithium is present)
 entityAiMaxDistance=48.0
-entityAiSkipDivisor=2        # 超距离后每 N 刻跑 1 次
+entityAiSkipDivisor=2        # run AI once every N ticks beyond the distance
 debugLog=false
 ```
 
-## 构建
+## Building
 
-需要 **JDK 21**。
+Requires **JDK 21**.
 
 ```bash
 ./gradlew build
-# 产物：build/libs/potassium-1.0.0.jar
+# Output: build/libs/potassium-1.0.0.jar
 ```
 
-无 wrapper 环境可用全局 Gradle（本项目在 **Gradle 9.5** + **Loom 1.17.21** 下验证通过）。
+Without a wrapper, a global Gradle works too (this project was verified with **Gradle 9.5** + **Loom 1.17.21**).
 
-## 版本要求
+## Requirements
 
-| 组件 | 版本 |
+| Component | Version |
 |---|---|
 | Minecraft | 1.21.11 |
 | Fabric Loader | ≥ 0.20.1 |
-| Fabric API | ≥ 0.139.5（0.141.6 已验证） |
+| Fabric API | ≥ 0.139.5 (0.141.6 verified) |
 | Java | ≥ 21 |
 
-## 开发说明
+## Development Notes
 
-- 编译使用 Yarn 映射 `1.21.11+build.6`
-- Mixin 配置 `defaultRequire: 0`：注入目标若因版本变动失效，只输出警告、不会崩溃游戏
-- 所有 Mixin 注入点均已用重映射后的 Minecraft jar 通过 `javap` 核对
-  
+- Compiled against Yarn mappings `1.21.11+build.6`
+- Mixin configs use `defaultRequire: 0` — if an injection target disappears in a future version, it only logs a warning instead of crashing the game
+- All mixin injection points were verified with `javap` against the remapped Minecraft jar
 
-## 许可证
+## Compatibility
+
+Works alongside Sodium, Lithium, and Iris. Tested for compile-time compatibility with:
+
+- Sodium 0.8.14 / 0.8.15-beta.2
+- Lithium 0.21.4
+- Iris 1.10.8
+
+## License
 
 MIT
