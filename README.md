@@ -1,6 +1,7 @@
 # Potassium
 
->中文(README.zh-CN.md)/English(README.md)
+>中文(README.zh-CN.md)
+>English(README.md)
 
 > Sodium optimizes rendering. Lithium optimizes logic. Potassium fills in the gaps.
 >
